@@ -110,7 +110,6 @@ def by_group(df, y, weight, strata, psu, group, df_design=None):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------------------------
 # Robustness tools (Phase 4a). Added alongside the estimators above; nothing above is changed.
 
 def log_ratio_independent(df, y, weight, strata, psu, domain_a, domain_b, df_design=None):

@@ -143,7 +143,7 @@ def read_wonder(raw_dir):
     return m, a, pd.DataFrame(params), files
 
 
-# ---------------------------------------------------------------------------------------------- TEDS-A
+# teds-a
 # (file, admission years kept). The combined 2006-2023 file and the 2024 single-year file have identical
 # codes and labels for every variable used (src/teds_codebooks.py; the 2024 state list omits the two states
 # excluded in 2024), so rows are appended without recoding; source_file records the origin of each row.

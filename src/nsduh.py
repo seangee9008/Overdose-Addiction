@@ -46,7 +46,6 @@ def load(columns=None):
     return warehouse.query(f"select {cols} from nsduh_respondent order by src_row"), _labels()
 
 
-# ---------------------------------------------------------------------------------------------
 # Comparable 2021-2024 outcomes.
 #
 # In 2024 SAMHSA redefined OPINMYR2 / UD5OPIANY2 around prescription OPIOID pain relievers and

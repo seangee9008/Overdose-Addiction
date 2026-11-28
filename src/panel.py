@@ -141,7 +141,6 @@ def simulate_panel(rng, G=40, T=9, beta=0.6, rho=0.5, sd=0.15):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------------------------------
 # Studentized (bootstrap-t) state-cluster bootstrap for any smooth function of panel totals.
 #   values : array [G, *shape] of per-state contributions (e.g. counts by year x measure)
 #   f      : vectorized function mapping totals [..., *shape] -> scalar per leading index
@@ -201,7 +200,6 @@ def superpopulation_trend(years, mu=-0.08, tau=0.05):
     return float((y * tc).sum() / (tc ** 2).sum())
 
 
-# ---------------------------------------------------------------------------------------------------
 # Wild cluster bootstrap confidence interval by TEST INVERSION (restricted WCR bootstrap; MacKinnon & Webb).
 # The 95% CI is the set of b0 that the WCR bootstrap-t test of H0: b_j = b0 does not reject at 5%. The same
 # cluster weights are used for every b0. With few clusters this covered better in simulation than the

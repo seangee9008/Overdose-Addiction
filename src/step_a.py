@@ -67,7 +67,7 @@ def main():
     tcrit = stats.t.ppf(0.975, DF)
     yr = {y: (df.YEAR == y).to_numpy() for y in YEARS}
 
-    # ---- year-by-year index (2021 = 100) with CIs from the linearized log ratio vs 2021
+    # year-by-year index (2021 = 100) with cis from the linearized log ratio vs 2021
     rows = [dict(measure="deaths", label="Opioid overdose deaths (CDC)", year=y, value=float(deaths[y]),
                  index=100 * deaths[y] / deaths[BASE], index_ci_low=np.nan, index_ci_high=np.nan,
                  source=DEATHS_SRC) for y in YEARS]
@@ -86,7 +86,7 @@ def main():
     comp = pd.DataFrame(rows)
     comp.round(4).to_csv(f"{OUT}/step_a_comparison.csv", index=False)
 
-    # ---- tests: NSDUH decline vs deaths decline, 2021 -> 2024
+    # tests: nsduh decline vs deaths decline, 2021 -> 2024
     L_d = float(np.log(deaths[END] / deaths[BASE]))
     var_pois = float(1 / deaths[BASE] + 1 / deaths[END])
     tests = []
@@ -115,7 +115,7 @@ def main():
     tests = pd.DataFrame(tests)
     tests.round(6).to_csv(f"{OUT}/step_a_tests.csv", index=False)
 
-    # ---- context for the reminder: what each source is mostly made of
+    # context for the reminder: what each source is mostly made of
     ctx = [dict(item="Share of opioid overdose deaths involving synthetic opioids (T40.4)", year=y,
                 value_pct=100 * synth[y] / deaths[y], se=np.nan,
                 source="CDC VSRR xkb8-kh2a, US, Dec 12-month-ending: 'Synthetic opioids, excl. methadone (T40.4)' / "
@@ -137,7 +137,7 @@ def main():
     ctx = pd.DataFrame(ctx)
     ctx.round(4).to_csv(f"{OUT}/step_a_context.csv", index=False)
 
-    # ---- chart: one axis, everything indexed to 2021 = 100
+    # chart: one axis, everything indexed to 2021 = 100
     fig, ax = plt.subplots(figsize=(9, 5.5))
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

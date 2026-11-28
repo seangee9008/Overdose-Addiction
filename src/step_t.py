@@ -91,7 +91,7 @@ TEDS_RULES = {
 }
 
 
-# ---------------------------------------------------------------------------------------------- helpers
+# helpers
 def stack(d, cols, years):
     """[G states, T years, K columns] array (states sorted)."""
     states = sorted(d.state_fips.unique())
@@ -119,7 +119,7 @@ def row_from(r, **extra):
                 p_boot=r["p_boot"], B=r["B"])
 
 
-# ---------------------------------------------------------------------------------------------- panels
+# panels
 def build_panels(p, spec):
     cfg = SPECS[spec]
     years = list(range(2015, cfg["end"] + 1))
@@ -171,7 +171,7 @@ def panel_changes(st_main, st_23):
     return pd.DataFrame(rows, columns=["state_name", "panel", "through_2023", "through_2024", "reason"])
 
 
-# ---------------------------------------------------------------------------------------------- (a)
+# (a)
 def analysis_a(p, st, years, dwin, spec, s_off):
     end = years[-1]
     p35 = p[p.state_fips.isin(st[st.in_P35].state_fips) & p.year.isin(years)]
@@ -221,7 +221,7 @@ def analysis_a(p, st, years, dwin, spec, s_off):
     return pd.DataFrame(series), pd.DataFrame(trends), pd.DataFrame(comp), pd.DataFrame(assoc)
 
 
-# ---------------------------------------------------------------------------------------------- (b)
+# (b)
 def analysis_b(p, st, years, spec, s_off):
     end = years[-1]
     d = p[p.state_fips.isin(st[st.in_P35].state_fips) & p.year.isin(years)]
@@ -252,7 +252,7 @@ def analysis_b(p, st, years, spec, s_off):
     return pd.DataFrame(shares), pd.DataFrame(out)
 
 
-# ---------------------------------------------------------------------------------------------- (c)
+# (c)
 def noprior_coding_check(states):
     """Flag state-years where the first-time share of primary-opioid admissions changes by more than
     CODING_SHIFT_PP from the previous year (data rule for NOPRIOR coding shifts)."""
@@ -327,7 +327,7 @@ def analysis_c(states, years, spec, s_off, variant):
     return pd.DataFrame(rows), pd.DataFrame(tests)
 
 
-# ---------------------------------------------------------------------------------------------- (d)
+# (d)
 def analysis_d(p, st, years, dwin, spec, s_off):
     end = years[-1]
     rows = []
@@ -357,7 +357,7 @@ def analysis_d(p, st, years, dwin, spec, s_off):
     return out
 
 
-# ---------------------------------------------------------------------------------------------- coverage simulations
+# coverage simulations
 def sim_coverage(st, years, n_sims=2000, n_wcb=1000):
     """Simulated 95% CI coverage of each method at the actual (main-specification) panel sizes."""
     rows = []
@@ -403,7 +403,7 @@ def sim_coverage(st, years, n_sims=2000, n_wcb=1000):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------------------------- ledger rows
+# ledger rows
 def _excl0(r, sign=None):
     if sign == "neg":
         return r.ci_high < 0
@@ -502,7 +502,7 @@ def ledger_rows(b, c, d):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------------------------- figures
+# figures
 def _style(ax):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

@@ -87,7 +87,7 @@ def main():
                   f"file {STATE_CSV}, State={a.state!r}, Indicator={a.indicator!r}, "
                   f"column={a.value_col!r}; 12-month-ending totals")
 
-    # ------------------------------------------------------------ load
+    # load
     df = load_series(state=a.state, indicator=a.indicator, value_col=a.value_col)
     n = len(df)
     series_path = os.path.join(PROCESSED, f"{a.state.lower()}_{a.tag}_series.csv")
@@ -95,7 +95,7 @@ def main():
     print(f"Loaded {n} months: {df.date.iloc[0]:%Y-%m} to {df.date.iloc[-1]:%Y-%m}\n  {provenance}")
     print(f"wrote {series_path}")
 
-    # ------------------------------------------------------ break fits
+    # break fits
     y = df["deaths"].to_numpy(dtype=float)
     tau1, tau2, fitted, sse = fit_two_breaks(y, min_seg=a.min_seg)
     tau_single, _, sse_single = fit_one_break(y, min_seg=a.min_seg)
@@ -105,13 +105,13 @@ def main():
     print(f"SSE: no-break={sse_flat:,.0f}  one-break(@{df.date.iloc[tau_single]:%Y-%m})={sse_single:,.0f}  "
           f"two-break={sse:,.0f}")
 
-    # ------------------------------------------------- net-flow proxy
+    # net-flow proxy
     df["net_flow_proxy"] = df["deaths"].diff()  # = D_t - D_{t-12}; NOT true monthly deaths
 
     span = f"{df.date.iloc[0]:%b %Y} – {df.date.iloc[-1]:%b %Y}"
     label = f"{a.indicator} [{a.value_col}]"
 
-    # --------------------------------------------------------- plot 1
+    # plot 1
     fig, ax = plt.subplots(figsize=(11, 5.5))
     style(ax)
     ax.plot(df.date, df.deaths, color=BLUE, lw=2, label="12-month-ending total (CDC VSRR)")
@@ -129,7 +129,7 @@ def main():
     fig.savefig(p1, dpi=150)
     plt.close(fig)
 
-    # --------------------------------------------------------- plot 2
+    # plot 2
     fig, ax = plt.subplots(figsize=(11, 4.5))
     style(ax)
     ax.axhline(0, color=INK, lw=0.8)
@@ -143,7 +143,7 @@ def main():
     fig.savefig(p2, dpi=150)
     plt.close(fig)
 
-    # ---------------------------------------- NSDUH vs deaths comparison
+    # nsduh vs deaths comparison
     # December value of a 12-month-ending series == that calendar year's total.
     annual = df[df.date.dt.month == 12][["year", "deaths"]]
     comp = NSDUH_OPIOID_MISUSE.merge(annual, on="year", how="left")
@@ -177,7 +177,7 @@ def main():
     fig.savefig(p3, dpi=150)
     plt.close(fig)
 
-    # ------------------------------------------------------ save numbers
+    # save numbers
     peak_i = int(df.deaths.idxmax())
     summary = dict(
         series=dict(state=a.state, indicator=a.indicator, value_col=a.value_col, source=provenance,

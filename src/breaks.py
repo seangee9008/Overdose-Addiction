@@ -57,7 +57,6 @@ def fit_two_breaks(y, min_seg=12):
     return best
 
 
-# ---------------------------------------------------------------------------------------------
 # Fast exact versions (same answers as above) for bootstrapping. Every segment's OLS SSE is
 # computed in closed form from cumulative sums:
 #   SSE(a,b) = Syy - Sy^2/m - (Sty - St*Sy/m)^2 / (Stt - St^2/m),   m = b - a

@@ -142,7 +142,7 @@ def check_against_step_a(r):
     return chk
 
 
-# ============================================================================== R3 / R4 (county)
+# r3 / r4 (county)
 COUNTY_SRC = ("CDC VSRR county file gb4e-yj24 (all-drug, 12-month-ending) x CDC/ATSDR SVI 2022 (RPL_THEMES, E_TOTPOP)"
               "; Census Vintage 2025 county population where noted")
 
@@ -297,7 +297,7 @@ def check_r3_against_step_d(r):
     return chk
 
 
-# ============================================================================== F3: R4 / R5 / R6
+# f3: r4 / r5 / r6
 B_ROLL = 1000          # block-bootstrap replicates for the rolling-series tests (Step B used 2000)
 B_MONTHLY = 500        # replicates for the monthly-count bootstrap tests
 BLOCK = 12
@@ -438,7 +438,7 @@ def r5_monthly():
     return out
 
 
-# ============================================================================== follow-ups (Phase 4a review)
+# follow-ups (phase 4a review)
 F4_RULE = ("abs(adjusted log-OR - crude log-OR) <= 0.05 for the start-year -> 2024 contrast in every measure x start year "
            "(adjustment for age, sex, race/ethnicity moves the year odds ratio by less than about 5%): 'holds'; "
            "<= 0.05 in >= 75%: 'partial'; otherwise 'fails'. Written before the F4 re-test was run.")
@@ -618,7 +618,7 @@ def r6_wonder_age_adjusted():
     return out
 
 
-# ============================================================================== decision rule + summary
+# decision rule + summary
 DECISION_RULE = {
     "F1": "d < 0 in every variant; 95% CI excludes 0 in the main specification and in >= 75% of variants; "
           "Holm-adjusted p < 0.05 in the main specification. 'partially' if signs hold but CI criterion fails; "
@@ -934,7 +934,7 @@ def findings_ledger(vd, decl):
     pd.DataFrame(rows).to_csv(f"{OUT}/findings_ledger.csv", index=False)
 
 
-# ============================================================================== figures
+# figures
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 
 

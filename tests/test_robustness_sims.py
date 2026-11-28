@@ -88,7 +88,7 @@ def test_holm_matches_textbook_example():
     assert np.allclose(holm([0.2, 0.6]), [0.4, 0.6])
 
 
-# ---------------------------------------------------------------- R5: break date in monthly counts
+# r5: break date in monthly counts
 def test_profile_ci_for_break_month_covers_planted_break():
     from src.segmented import design, profile, profile_ci
     rng = np.random.default_rng(303)
@@ -105,7 +105,7 @@ def test_profile_ci_for_break_month_covers_planted_break():
     assert 0.95 - 3 * np.sqrt(0.95 * 0.05 / N_SIMS) <= rate <= 1.0, f"coverage {rate:.3f}"
 
 
-# ---------------------------------------------------------------- R3: county gap with 1-9 suppression
+# r3: county gap with 1-9 suppression
 def _counties(rng, n_per_q=150, gap=0.12):
     from src.step_d import COL
     rows = []
@@ -141,7 +141,7 @@ def test_censored_model_recovers_planted_svi_gap_where_zeroing_does_not():
     assert abs(np.mean(zero) - 0.12) > abs(np.mean(est) - 0.12)
 
 
-# ---------------------------------------------------------------- TEDS (a): TWFE + wild cluster bootstrap
+# teds (a): twfe + wild cluster bootstrap
 def test_twfe_point_estimate_matches_statsmodels_with_dummies():
     import statsmodels.api as sm
 

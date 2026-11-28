@@ -53,7 +53,7 @@ test:
 lint:
 	$(PY) -m ruff check .
 
-# --- CI on synthetic fixtures (never real data) --------------------------------------------
+# ci on synthetic fixtures (never real data)
 fixtures:
 	$(PY) tests/fixtures/make_fixtures.py
 

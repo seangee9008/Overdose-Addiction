@@ -66,7 +66,7 @@ def flatten(d, prefix=""):
     return rows
 
 
-# ------------------------------------------------------------------ sections
+# sections
 def ledger_note(*findings):
     """One generated line pointing to FINDINGS.md with the current robustness verdict(s)."""
     if not os.path.exists(LEDGER):
