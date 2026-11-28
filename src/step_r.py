@@ -972,11 +972,19 @@ def plot_forest():
     axes[0].set_yticks(ticks, labels)
     axes[0].invert_yaxis()
     fig.legend(loc="lower center", ncol=3, frameon=False, fontsize=8)
-    fig.suptitle("R1/R2/R6: death decline vs survey decline (d < 0: deaths fell faster); 95% CI, shared NSDUH design",
-                 x=0.01, ha="left", fontsize=10)
+    fig.suptitle("Difference in log declines (d) by start year, deaths vs each survey measure "
+                 "(d < 0: deaths fell faster); 95% CI, shared NSDUH design", x=0.01, ha="left", fontsize=10)
     fig.tight_layout(rect=(0, 0.07, 1, 0.95))
     fig.savefig(f"{OUT}/forest_d.png", dpi=150)
     plt.close(fig)
+
+
+def _plain(text):
+    """Readable series names for figure labels."""
+    for code, name in (("synthetic_opioids", "synthetic-opioid deaths"), ("all_drug", "all-drug deaths"),
+                       ("opioids", "opioid deaths")):
+        text = text.replace(code, name)
+    return text
 
 
 def plot_break_dates():
@@ -989,8 +997,8 @@ def plot_break_dates():
     ann = pd.read_csv(f"{OUT}/r5b_annual_breaks.csv")
     rows = []
     for r in roll.itertuples():
-        lab = r.variant.replace(", Data Value", "").replace("last ", "-").replace(" months dropped", " mo")
-        rows.append((f"rolling: {lab}", r.break_1, r.break_1_ci_low, r.break_1_ci_high,
+        lab = _plain(r.variant.replace(", Data Value", "").replace("last ", "-").replace(" months dropped", " mo"))
+        rows.append((f"rolling 12-month: {lab}", r.break_1, r.break_1_ci_low, r.break_1_ci_high,
                      r.break_2, r.break_2_ci_low, r.break_2_ci_high))
     for r in mon.itertuples():
         b1, b2 = r.two_breaks.split(", ")
@@ -999,7 +1007,7 @@ def plot_break_dates():
         rows.append((lab + ", 2-break", b1, *r.two_break_1_profile_ci.split(" to "), b2, *r.two_break_2_profile_ci.split(" to ")))
         rows.append((lab + ", 1-break", None, None, None, r.one_break, *r.one_break_profile_ci.split(" to ")))
     for r in ann.itertuples():
-        rows.append((f"annual: {r.series} (year after bend)", None, None, None, f"{r.break_year + 1}-07",
+        rows.append((f"annual: {_plain(r.series)} (year after bend)", None, None, None, f"{r.break_year + 1}-07",
                      f"{r.break_year_ci_low + 1}-01", f"{r.break_year_ci_high + 1}-12"))
     def dt(x):
         return pd.Timestamp(x + "-01") if isinstance(x, str) and len(x) == 7 else (pd.Timestamp(x) if isinstance(x, str) else None)
@@ -1016,10 +1024,10 @@ def plot_break_dates():
     ax.plot([], [], color=COLORS[1], lw=2.5, label="earlier break (around 2020)")
     ax.plot([], [], color=COLORS[0], lw=2.5, label="later break (downturn)")
     ax.legend(frameon=False, fontsize=8, loc="lower left")
-    ax.set_title("R4/R5: break dates with 95% intervals by method (shaded: calendar 2023). "
+    ax.set_title("Estimated break dates by method, with 95% intervals (shaded: calendar 2023). "
                  "WONDER monthly = all-drug 'drug-induced' counts", loc="left", fontsize=9.5)
     fig.tight_layout()
-    fig.savefig(f"{OUT}/break_dates.png", dpi=150)
+    fig.savefig(f"{OUT}/break_dates.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -1073,6 +1081,10 @@ def main(checks):
         print(ann.drop(columns=["note", "source"]).to_string(index=False))
         print(mon.drop(columns=["model", "wonder_query", "source"]).T.to_string())
         meta["r5"] = dict(monthly_series=WONDER_SERIES, B_rolling=B_ROLL, B_monthly=B_MONTHLY, block=BLOCK)
+    if checks == ["figures"]:                 # redraw the two figures from the committed CSVs only
+        plot_forest()
+        plot_break_dates()
+        return
     if "summary" in checks:
         # status of the opioid-specific CDC WONDER exports (decision: not pursued; all-drug monthly series used)
         mon_series = pd.read_csv(f"{OUT}/r5_monthly_breaks.csv").series.unique()
