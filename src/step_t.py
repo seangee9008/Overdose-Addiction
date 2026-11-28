@@ -42,6 +42,7 @@ baselines.
 import json
 import os
 import shutil
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -66,7 +67,9 @@ MEASURES = {"primary_opioid": "primary substance heroin / non-Rx methadone / oth
             "primary_other_opiates": "primary substance other opiates & synthetics (incl. fentanyl, Rx opioids, buprenorphine)",
             "any_opioid": "any opioid mention in primary, secondary or tertiary substance"}
 AGE_BANDS = {"12-17": (1, 2), "18-24": (3, 4), "25-34": (5, 6), "35-44": (7, 8), "45-54": (9, 10), "55+": (11, 12)}
-CODING_SHIFT_PP = 0.25          # data rule for NOPRIOR coding shifts (first-time share change in percentage points)
+# data rule for NOPRIOR coding shifts (first-time share change in percentage points). The 25-point threshold
+# was chosen during the investigation of the 2018 jump in first-time admissions, not fixed in advance.
+CODING_SHIFT_PP = 0.25
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 SRC = ("TEDS-A (SAMHSA): combined 2006-2023 PUF (2015-2023) + 2024 single-year PUF; CDC VSRR state file (xkb8-kh2a) "
        "opioid deaths 'Opioids (T40.0-T40.4,T40.6)', Dec 12-month-ending; Census state population (intercensal "
@@ -74,8 +77,8 @@ SRC = ("TEDS-A (SAMHSA): combined 2006-2023 PUF (2015-2023) + 2024 single-year P
 SCOPE_NOTE = ("TEDS-A now runs through 2024, so 2023 -> 2024 overlaps part of the decline in overdose deaths "
               "(late 2022 onward); earlier years describe treatment admissions before that decline.")
 
-# Rules for the new findings-ledger rows, written BEFORE the 2024 re-run (verdicts: holds / partial /
-# fails / not distinguishable).
+# Rules for the new findings-ledger rows, written BEFORE the 2024 re-run but AFTER the through-2023 TEDS-A
+# results had been seen (verdicts: holds / partial / fails / not distinguishable).
 TEDS_RULES = {
     "T1": "Heroin's share of primary-opioid admissions fell and 'other opiates & synthetics' rose 2019 -> end year: "
           "'holds' if both share changes have 95% CIs excluding 0 in the main specification AND in the through-2023 "
@@ -515,7 +518,7 @@ def _style(ax):
 
 
 def plot_a(series, comp):
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2))
     s_main = series[series.spec == "main"]
     ax = axes[0]
     _style(ax)
@@ -523,7 +526,8 @@ def plot_a(series, comp):
         s = s_main[s_main.measure == m]
         ax.plot(s.year, s.index_2015, "o-", color=c, lw=2, ms=5, label=m.replace("_", " "))
     ax.axvspan(2019.5, 2020.5, color="#e4e3df", zorder=0)
-    ax.set_title(f"P35: opioid admission rates (index 2015 = 100), {int(s_main.states.iloc[0])} states", loc="left", fontsize=9.5)
+    ax.set_title(f"{int(s_main.states.iloc[0])}-state panel: opioid admissions per 100k population (index 2015 = 100)",
+                 loc="left", fontsize=9.5)
     ax.legend(frameon=False, fontsize=7.5)
     ax = axes[1]
     _style(ax)
@@ -532,11 +536,12 @@ def plot_a(series, comp):
                         (COLORS[3], "any_opioid", "any-opioid admissions"), ("#52514e", "opioid_deaths", "opioid overdose deaths")):
         s = c[c.measure == m]
         ax.plot(s.year, s.index_first_year, "o-", color=col, lw=2, ms=5, label=lab)
-    ax.set_title(f"P_deaths: admissions vs deaths (index 2019 = 100), {int(c.states.iloc[0])} states", loc="left", fontsize=9.5)
+    ax.set_title(f"{int(c.states.iloc[0])}-state panel with death data: admissions vs deaths\n"
+                 "per 100k population (index 2019 = 100)", loc="left", fontsize=9.5)
     ax.legend(frameon=False, fontsize=7.5)
     fig.text(0.01, 0.01, SCOPE_NOTE + " Shaded: 2020. Admissions are episodes at publicly funded facilities, not people.",
-             fontsize=6.3, color="#52514e", wrap=True)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+             fontsize=8.5, color="#52514e", wrap=True)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     fig.savefig(f"{OUT}/a_trends.png", dpi=150)
     plt.close(fig)
 
@@ -550,7 +555,7 @@ def plot_b(shares):
         s = s0[s0.component == m]
         ax.plot(s.year, 100 * s.share, "o-", color=c, lw=2, ms=5, label=lab)
     ax.set_ylabel("% of primary-opioid admissions")
-    ax.set_title("TEDS-A (b): composition of primary-opioid admissions, P35 panel, 2015-2024", loc="left", fontsize=10)
+    ax.set_title("Composition of primary-opioid admissions, 35-state panel, 2015-2024", loc="left", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(f"{OUT}/b_shares.png", dpi=150)
@@ -561,18 +566,21 @@ def plot_c(ft):
     fig, axes = plt.subplots(2, 3, figsize=(12, 6), sharex=True)
     for ax, band in zip(axes.flat, AGE_BANDS):
         _style(ax)
-        for variant, color in (("P35", COLORS[0]), ("P35 without coding-shift states", COLORS[1])):
+        for variant, color, lab in (("P35", COLORS[0], "35-state panel"),
+                                    ("P35 without coding-shift states", COLORS[1], "35-state panel without coding-shift states")):
             s = ft[(ft.spec == "main") & (ft.variant == variant) & (ft.age_band == band)]
             ax.fill_between(s.year, s.first_time_per_100k_lower, s.first_time_per_100k_upper, color=color, alpha=0.15, lw=0)
-            ax.plot(s.year, s.first_time_per_100k_lower, "o-", color=color, lw=2, ms=3, label=variant)
+            ax.plot(s.year, s.first_time_per_100k_lower, "o-", color=color, lw=2, ms=3, label=lab)
         ax.axvspan(2017.5, 2020.5, color="#e4e3df", zorder=0)
         ax.set_title(f"ages {band}", loc="left", fontsize=9)
     axes.flat[0].legend(frameon=False, fontsize=7)
-    fig.suptitle("TEDS-A (c): first-time primary-opioid admissions per 100k (line: NOPRIOR = 0; band: + missing NOPRIOR). "
-                 "Shaded 2018-2020: prior-treatment coding artifact", x=0.01, ha="left", fontsize=9.5)
+    fig.suptitle("First-time primary-opioid admissions per 100k population by age, 35-state panel\n"
+                 "Line: no prior treatment; band: also counting missing prior-treatment answers. "
+                 "Shaded 2018-2020: prior-treatment coding problem",
+                 x=0.01, ha="left", fontsize=9.5)
     fig.text(0.01, 0.01, "First-time admissions are not new cases of addiction: entry also depends on treatment access, capacity "
              "and time from onset to treatment.", fontsize=7, color="#52514e")
-    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.93))
     fig.savefig(f"{OUT}/c_first_time.png", dpi=150)
     plt.close(fig)
 
@@ -636,5 +644,15 @@ def main():
     print("done")
 
 
+def plots_from_outputs():
+    """Redraw the three figures from the committed CSVs in outputs/teds/ (no re-estimation)."""
+    plot_a(pd.read_csv(f"{OUT}/a_admissions_series_P35.csv"), pd.read_csv(f"{OUT}/a_admissions_vs_deaths_series.csv"))
+    plot_b(pd.read_csv(f"{OUT}/b_shares_P35.csv"))
+    plot_c(pd.read_csv(f"{OUT}/c_first_time_by_age.csv"))
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["plots"]:
+        plots_from_outputs()
+    else:
+        main()

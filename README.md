@@ -10,7 +10,7 @@ analysis, and writes the results with the source of every number.
   [`results/FINDINGS.md`](results/FINDINGS.md) (one row per finding with its verdict, evidence and main caveat).
 - **Data inventory:** [`DATA.md`](DATA.md).
 
-**AI assistance:** I used an AI coding assistant to help write and debug the code and build portions of the README in this repository. I set the
+**AI assistance:** I used an AI coding assistant to help write and debug the code/pipeline and build portions of the README in this repository. I set the
 research question, ground rules and decision rules, chose the data, reviewed and ran the code, and wrote the
 interpretation.
 
@@ -22,8 +22,22 @@ interpretation.
 - **Individual-level and area-level data are kept separate.** NSDUH (people) is never joined or modelled
   together with CDC deaths, county SVI or TEDS-A admissions (places); they are compared side by side only.
 - **No confounders or mediators are controlled.** All results are descriptive comparisons, not causal effects.
-- **Verdict rules were written before the robustness checks were run.** Each finding is labelled
-  *holds*, *partial*, *fails* or *not distinguishable* by applying its rule.
+- **Each finding has a written decision rule,** and its verdict (*holds*, *partial*, *fails* or
+  *not distinguishable*) comes from applying that rule. Not every rule or method choice was fixed before the
+  results were seen; see below.
+
+## What was fixed in advance, and what was not
+
+- **F-row rules (F1–F5):** written before the robustness checks were run. The F4 rule was written before
+  the F4 re-test.
+- **T-row rules (T1–T4):** written before the 2024 TEDS-A re-run, but **after** the through-2023 TEDS-A
+  results had been seen (`TEDS_RULES` in `src/step_t.py`).
+- **Not fixed in advance: the TEDS association CI method.** It was changed from the unrestricted wild
+  cluster bootstrap-t interval to the test-inversion interval after a first simulation showed 92.3% coverage
+  at 15 states (comment above `wild_cluster_ci_inverted` in `src/panel.py`).
+- **Not fixed in advance: the 25-percentage-point coding-shift threshold.** The NOPRIOR coding-shift rule
+  (`CODING_SHIFT_PP` in `src/step_t.py`) was chosen during the investigation of the 2018 jump in first-time
+  admissions.
 
 ## Findings at a glance
 
@@ -99,7 +113,7 @@ unzip -o data/raw/nsduh_2023_puf_stata.zip -d data/raw/nsduh_2023   # only for p
 #and save each export as data/raw/wonder/<series_name>.csv (or .txt)
 
 # 3. everything else
-make all # = make data -> make results -> make robustness -> make teds -> make test
+make all # = make data -> make results -> make robustness -> make teds -> make figures -> make test
 ```
 
 | Target | What it does | Writes |
@@ -108,6 +122,7 @@ make all # = make data -> make results -> make robustness -> make teds -> make t
 | `make results` | break-point fits, NSDUH estimates, Steps A–D, then the results report | `outputs/`, `data/processed/`, `results/RESULTS.md` |
 | `make robustness` | robustness checks and decision rules | `outputs/robustness/`, `results/FINDINGS.md` |
 | `make teds` | TEDS-A analyses | `outputs/teds/` |
+| `make figures` | redraw all figures from the committed CSVs (no re-estimation), including the extra figures in `src/figures.py` | `outputs/**/*.png`, `results/RESULTS.md` |
 | `make test` | pytest: unit, data-layer and exact-match snapshot tests | n/a |
 | `make lint` | ruff | n/a |
 | `make ci` | lint + build + tests on the synthetic fixtures (what GitHub Actions runs) | `build/fixtures/` |
