@@ -1146,6 +1146,12 @@ Produced by `src/step_r.py` (`make robustness`). Each finding is re-estimated un
 
 ![robustness/break_dates.png](../outputs/robustness/break_dates.png)
 
+![robustness/d_by_start_year.png](../outputs/robustness/d_by_start_year.png)
+
+![robustness/f4_odds_ratios.png](../outputs/robustness/f4_odds_ratios.png)
+
+![robustness/county_gap_sensitivity.png](../outputs/robustness/county_gap_sensitivity.png)
+
 ### Not pursued / not done
 
 | item | status |

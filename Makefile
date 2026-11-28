@@ -4,7 +4,8 @@
 #   make test      pytest (golden comparison + unit + data-layer tests)
 #   make robustness   Phase 4a robustness checks (src/step_r.py) -> outputs/robustness/, then RESULTS.md
 #   make teds      Phase 4b TEDS-A area-level analyses (src/step_t.py) -> outputs/teds/, then RESULTS.md
-#   make all       data, results, robustness, teds, test
+#   make figures   redraw figures from the committed CSVs (titles / layout only; nothing re-estimated)
+#   make all       data, results, robustness, teds, figures, test
 #   make ci        what GitHub Actions runs: lint + build on SYNTHETIC fixtures + pytest
 # Override the interpreter with e.g. `make all PY=python DBT=dbt`.
 
@@ -12,9 +13,9 @@ PY  ?= .venv/bin/python
 DBT ?= .venv/bin/dbt
 DBT_ARGS = --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data ingest dbt docs results robustness teds test lint ci fixtures fixtures-data golden golden-robustness golden-teds clean
+.PHONY: all data ingest dbt docs results robustness teds figures test lint ci fixtures fixtures-data golden golden-robustness golden-teds clean
 
-all: data results robustness teds test
+all: data results robustness teds figures test
 
 data: ingest dbt
 
@@ -45,6 +46,12 @@ robustness:
 
 teds:
 	$(PY) -m src.step_t
+	$(PY) -m src.build_results
+
+figures:
+	$(PY) -m src.step_r figures
+	$(PY) -m src.step_t plots
+	$(PY) -m src.figures
 	$(PY) -m src.build_results
 
 test:
