@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Collect every number in outputs/ into results/RESULTS.md. No interpretation.
+Collect every number in outputs/ into results/RESULTS.md, and the findings ledger into
+results/FINDINGS.md. No interpretation is added.
 
     python -m src.build_results
 
-Each known output gets a section with its source. Any file in outputs/ that no section claims is
-rendered automatically under "Other outputs", so nothing is silently left out. Output is
-deterministic (no timestamps): re-running on the same outputs/ gives the same file.
+Each known output gets a section that names its source. Any file in outputs/ that no section uses goes
+under "Other outputs", so nothing gets left out. There are no timestamps, so running it again on the
+same outputs/ gives the same file.
 """
 import json
 import os

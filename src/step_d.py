@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
 """
-Step D: county-level change in overdose deaths by social vulnerability (CDC county file + SVI 2022 only).
+Step D: county-level change in overdose deaths by social vulnerability (CDC county file + SVI 2022).
 
     python -m src.step_d
 
-Area-level analysis only: nothing from NSDUH enters here (no individual/area pooling).
+Area-level only; nothing from NSDUH is used here.
 
 Data
-  * CDC VSRR provisional county overdose deaths (data.cdc.gov gb4e-yj24): ALL-DRUG deaths only (the
+  * CDC VSRR provisional county overdose deaths (data.cdc.gov gb4e-yj24): all-drug deaths only (the
     file has no opioid split), 12-month-ending, 2020-01 to 2025-12. December values = calendar years.
-  * CDC/ATSDR SVI 2022 county CSV: RPL_THEMES (overall national percentile, 0-1) and E_TOTPOP
-    (ACS 2018-2022 population, used as the exposure for every period).
+  * CDC/ATSDR SVI 2022 county CSV: RPL_THEMES (overall national percentile, 0-1) and E_TOTPOP (ACS
+    2018-2022 population, used as the exposure in every period).
 
-Data are read from the dbt marts county_deaths_svi and county_fips_audit (DuckDB warehouse, built by
-`make data` from the raw files above). Cleaning is done in dbt staging (see data/DATA_PROFILE.md):
+Read from the dbt marts county_deaths_svi and county_fips_audit (built by `make data`). The cleaning
+happens in dbt staging (see data/DATA_PROFILE.md):
   * FIPS zero-padded to 5 characters.
-  * Two Virginia FIPS (51005, 51019) appear twice per month (independent cities folded into their
+  * Two Virginia FIPS (51005, 51019) show up twice a month (independent cities folded into their
     counties) with identical values; one row per FIPS is kept.
-  * Connecticut: county file uses 8 legacy counties, SVI 2022 uses 9 planning regions -> no 1:1 match.
-    Alaska 02261 (Valdez-Cordova) was split into 02063/02066 in SVI. These are dropped and listed.
-  * Zeros are true zeros (literal "0", no suppression footnote). Blank cells carry the NCHS footnote
-    "counts between 1-9 suppressed" and are treated as interval-censored on [1, 9].
+  * Connecticut: the county file has 8 legacy counties and SVI 2022 has 9 planning regions, so there is
+    no 1:1 match. Alaska 02261 (Valdez-Cordova) was split into 02063/02066 in SVI. These are dropped
+    and listed.
+  * Zeros are real zeros (a literal "0" with no suppression footnote). Blank cells carry the NCHS
+    footnote "counts between 1-9 suppressed" and are treated as interval-censored on [1, 9].
 
-Periods: main 2022 -> 2025 (2022 = national peak calendar year for all-drug deaths, CDC state file;
-2025 = latest complete year). Sensitivity: 2023 -> 2025. Both are non-overlapping calendar years.
+Periods: main 2022 to 2025 (2022 is the national peak year for all-drug deaths in the CDC state file;
+2025 is the latest complete year). Sensitivity: 2023 to 2025. Both use non-overlapping calendar years.
 
 Model: negative binomial, interval-censored for suppressed cells (src/count_models.py):
   log E[deaths] = log(pop) + b0 + g*1[2025] + sum_q a_q*1[SVI quartile q] + sum_q d_q*1[2025]*1[quartile q]

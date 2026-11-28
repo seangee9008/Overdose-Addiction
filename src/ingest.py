@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Ingestion: raw files (data/raw/, never modified) -> validated Parquet (data/interim/).
+Ingestion: raw files in data/raw/ (never modified) -> checked Parquet files in data/interim/.
 
     python -m src.ingest                       # real data: data/raw -> data/interim
     python -m src.ingest --raw-dir tests/fixtures/raw --out-dir build/fixtures/interim   # CI fixtures
 
-Each raw source is read with EXACTLY the pandas settings the analysis scripts used before this
-layer existed, so every parsed value is bit-identical; Parquet then stores those values exactly.
-A `src_row` column records each row's position in the raw file so downstream tables can keep the
-original order (floating-point sums depend on order). Every table is validated with pandera
-(src/schemas.py) before it is written; a violation stops ingestion and names the file and column.
+Each source is read with the same pandas settings the analysis scripts used before this step existed,
+so the parsed values are identical, and Parquet stores them exactly. A src_row column keeps each row's
+position in the raw file, because floating-point sums depend on order. Every table is checked with
+pandera (src/schemas.py) before it is written; if a check fails, ingestion stops and names the file
+and column.
 
-Writes <out-dir>/<table>.parquet and <out-dir>/MANIFEST.json (rows, columns, sha256 of the Parquet
-file, sha256 of the raw source).
+Writes <out-dir>/<table>.parquet and <out-dir>/MANIFEST.json (rows, columns, and the sha256 of each
+Parquet file and of its raw source).
 """
 import argparse
 import glob

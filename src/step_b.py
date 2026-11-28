@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Step B: inference for the structural breaks in the CDC national 12-month-ending death series.
+Step B: inference for the breaks in the CDC national 12-month-ending death series.
 
     python -m src.step_b
 
-Problem: each value is a 12-month rolling total, so neighbouring values share 11 of 12 months and
-the residuals around any trend fit are strongly serially correlated. Textbook F-tests / BIC assume
-independent errors and would overstate the evidence, and break dates that are themselves estimated
-do not give a standard F distribution anyway.
+The problem: each value is a 12-month rolling total, so neighbouring values share 11 of 12 months and
+the residuals around any trend are strongly correlated. Standard F-tests and BIC assume independent
+errors, so they would overstate the evidence, and break dates that are themselves estimated don't give
+a standard F distribution anyway.
 
 Approach: moving block bootstrap (MBB) of residuals.
   * Resample residuals in contiguous blocks of L months (main L = 12, the length of the overlap

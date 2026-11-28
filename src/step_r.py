@@ -1,32 +1,32 @@
 #!/usr/bin/env python3
 """
-Phase 4a robustness and sensitivity checks. Reuses the existing estimators; changes no existing output.
+Robustness and sensitivity checks. Reuses the existing estimators and doesn't change any earlier output.
 
-    python -m src.step_r            # all implemented checks
+    python -m src.step_r            # all checks
     python -m src.step_r r12        # R1 + R2 only
 
-Outputs go to outputs/robustness/. Sign convention for the death-vs-survey comparison:
+Writes to outputs/robustness/. Sign convention for deaths vs survey:
 
     d = log(death_end / death_start) - log(prevalence_end / prevalence_start)
 
-so d < 0 means deaths fell (proportionally) faster than the survey measure; d = 0 means the same
+so d < 0 means deaths fell proportionally faster than the survey measure, and d = 0 means the same
 proportional change.
 
-R1 (start-year sensitivity) and R2 (uncertainty on d)
-  * Start years 2021, 2022, 2023; end year 2024. NSDUH 2020 is never used (the combined 2021-2024
-    file starts in 2021). Survey measures: comparable OPI_MISUSE, OPI_OUD, HERYR (src/nsduh.py).
+R1 (start year) and R2 (uncertainty in d)
+  * Start years 2021, 2022, 2023; end year 2024. NSDUH 2020 is never used (the combined file starts in
+    2021). Survey measures: comparable OPI_MISUSE, OPI_OUD, HERYR (src/nsduh.py).
   * Deaths: CDC VSRR 'Opioids (T40.0-T40.4,T40.6)', Data Value, December 12-month-ending value =
-    calendar-year count. Death scale: counts, and rates per 100k with Census July 1 national
-    population (population_annual mart).
-  * Variance of d (three methods):
+    calendar-year count. Two scales: counts, and rates per 100k using Census July 1 national population
+    (population_annual mart).
+  * Variance of d, three ways:
       shared_design (main): Taylor linearization of the survey log ratio on the shared NSDUH design
-          (years share strata/PSUs per the codebook, so their covariance is included), plus Poisson
-          variance of the death log ratio, 1/D_start + 1/D_end. t on 50 df.
-      independent_years: var(log p_start) + var(log p_end), ignoring the shared-PSU covariance
-          (the specification as originally requested; sensitivity only).
-      rao_wu_bootstrap: Rao-Wu rescaling bootstrap (m_h = n_h - 1, i.e. one of the 2 PSUs per stratum
-          at double weight), PSUs resampled jointly across years, B replicates, fixed seed; SE of the
-          survey part from the replicates plus the same Poisson death variance.
+          (years share strata/PSUs, so their covariance is included), plus the Poisson variance of the
+          death log ratio, 1/D_start + 1/D_end. t on 50 df.
+      independent_years: var(log p_start) + var(log p_end), ignoring the shared-PSU covariance.
+          Sensitivity only.
+      rao_wu_bootstrap: Rao-Wu rescaling bootstrap (m_h = n_h - 1, so one of the 2 PSUs per stratum at
+          double weight), PSUs resampled jointly across years, B replicates, fixed seed. Survey SE from
+          the replicates plus the same Poisson death variance.
   * Holm adjustment across the 3 survey measures within each start year x death scale x method.
 """
 import json

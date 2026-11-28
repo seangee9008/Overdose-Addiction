@@ -1,9 +1,8 @@
 """
-Negative binomial (NB2) regression with interval-censored counts, for suppressed CDC county data.
+Negative binomial (NB2) regression with interval-censored counts, for the suppressed CDC county data.
 
-Each observation is either an exact count y, or censored to an interval [lo, hi] (CDC suppresses
-county counts of 1-9, so a suppressed cell contributes P(1 <= Y <= 9) to the likelihood instead of
-being set to 0 or dropped).
+Each observation is either an exact count y or an interval [lo, hi]. CDC hides county counts of 1-9,
+so a suppressed cell adds P(1 <= Y <= 9) to the likelihood instead of being set to 0 or dropped.
 
   mean:        mu_i = exp(x_i' beta + offset_i)
   NB2:         Var(Y) = mu + alpha * mu^2,  alpha = exp(log_alpha) > 0
@@ -88,7 +87,7 @@ def censored_nb(X, y, censored, lo, hi, offset=None, clusters=None, names=None):
 
 def censored_poisson(X, y, censored, lo, hi, offset=None, clusters=None, names=None):
     """Poisson regression with interval censoring (same interface and cluster-robust sandwich as
-    censored_nb, without the dispersion parameter). Added for Phase 4a robustness (R3)."""
+    censored_nb, without the dispersion parameter). Used for robustness check R3."""
     X = np.asarray(X, float)
     y = np.nan_to_num(np.asarray(y, float))
     cens = np.asarray(censored, bool)

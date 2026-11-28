@@ -1,22 +1,22 @@
 """
-Design-based estimates of weighted proportions for stratified, clustered surveys (e.g. NSDUH).
+Survey-weighted proportions with design-based SEs for stratified, clustered surveys (e.g. NSDUH).
 
-Method: Taylor-series linearization, with-replacement PSU approximation -- the default in
-SUDAAN, Stata `svy`, and R `survey`.
+Method: Taylor-series linearization with the with-replacement PSU approximation, which is the default
+in SUDAAN, Stata `svy` and R `survey`.
 
   p_hat = sum(w*d*y) / sum(w*d)                      (d = 1 if the respondent is in the domain)
   z_i   = w_i * d_i * (y_i - p_hat) / sum(w*d)        (linearized score)
   Z_hj  = sum of z_i in PSU j of stratum h
   Var   = sum_h  n_h/(n_h-1) * sum_j (Z_hj - mean_j Z_hj)^2
 
-Domains (subgroups) are estimated on the FULL sample with d as an indicator, never by subsetting,
-so every stratum/PSU stays in the variance calculation.
+Subgroups (domains) are estimated on the full sample with d as an indicator, never by subsetting, so
+every stratum and PSU stays in the variance.
 
-Contrasts between two domains (e.g. 2024 vs 2021) linearize the contrast itself, so any
-covariance from shared PSUs (NSDUH years share one sample design) is included automatically.
+A contrast between two domains (e.g. 2024 vs 2021) linearizes the contrast itself, so covariance from
+shared PSUs (NSDUH years share one sample design) is included automatically.
 
-Confidence intervals: computed on the logit scale and back-transformed (as SAMHSA does for
-NSDUH percentages), with a t critical value on the design degrees of freedom.
+Confidence intervals are computed on the logit scale and transformed back (as SAMHSA does for NSDUH
+percentages), with a t critical value on the design degrees of freedom.
 """
 import numpy as np
 import pandas as pd

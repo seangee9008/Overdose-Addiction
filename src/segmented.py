@@ -1,15 +1,16 @@
 """
-Segmented (broken-stick) log-linear models for TRUE monthly death counts (CDC WONDER), with
-month-of-year seasonality, for Phase 4a robustness check R5.
+Segmented (broken-stick) log-linear models for true monthly death counts (CDC WONDER), with
+month-of-year seasonality. Used for robustness check R5.
 
   log E[y_t] = b0 + b1*t + sum_k c_k*(t - tau_k)_+ + month-of-year effects
 
-Each break tau_k is a change in the log-linear trend (a "kink"; the fitted curve is continuous).
-Fitted by Poisson IRLS; overdispersion handled quasi-likelihood style with the Pearson dispersion
-phi = X2 / (n - p). Break-date confidence set by profiling the scaled deviance over candidate months:
+Each break tau_k is a change in the log-linear trend (a "kink"), so the fitted curve stays continuous.
+Fitted by Poisson IRLS; overdispersion is handled quasi-likelihood style with the Pearson dispersion
+phi = X2 / (n - p). The break-date confidence set comes from profiling the scaled deviance over
+candidate months:
   {tau : (D(tau) - D_min) / phi_hat <= chi2_1(0.95)}.
-Cross-checks: moving-block bootstrap of Pearson residuals (block >= 12, fixed seed), and a bootstrap
-test of 2 breaks vs 1 break under the 1-break null.
+Cross-checks: a moving-block bootstrap of Pearson residuals (block >= 12, fixed seed), and a bootstrap
+test of 2 breaks vs 1 under the 1-break null.
 """
 import itertools
 

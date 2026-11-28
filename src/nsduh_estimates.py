@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Step 1: NSDUH 2021-2024 design-based estimates (individual-level data only).
+Step 1: NSDUH 2021-2024 survey-weighted estimates (individual-level data only).
 
     python -m src.nsduh_estimates
 
 Writes
   outputs/nsduh_variables_by_year.csv   which codebook variables have data in which year
-  outputs/nsduh_estimates.csv           weighted % with SE and 95% CI: by year, and by year x age / sex
-  outputs/nsduh_validation.csv          our estimates vs the published figures previously hard-coded
+  outputs/nsduh_estimates.csv           weighted % with SE and 95% CI, by year and by year x age / sex
+  outputs/nsduh_validation.csv          our estimates vs the published figures used earlier
 
-Source of every number: combined NSDUH 2021-2024 PUF (data/raw/nsduh_2021_2024/NSDUH_2021_2024.dta)
-plus, for 2024 OPI_OUD only, UDYR5PNRANY2 from the single-year 2024 PUF; weight ANALWT2_C1 (codebook:
-single-year estimates and single-year comparisons), strata VESTR_C, PSU VEREP, 50 design degrees of
-freedom. Values coded -9 ("data not collected for this year") are missing.
+Data: the combined NSDUH 2021-2024 PUF (data/raw/nsduh_2021_2024/NSDUH_2021_2024.dta), plus
+UDYR5PNRANY2 from the 2024 single-year PUF for 2024 OPI_OUD only. Weight ANALWT2_C1, strata VESTR_C,
+PSU VEREP, 50 design degrees of freedom. Values coded -9 ("data not collected for this year") are
+treated as missing.
 
-Outcomes: the comparable 2021-2024 measures OPI_MISUSE, OPI_OUD, HERYR (see src/nsduh.py), plus
+Outcomes: the comparable 2021-2024 measures OPI_MISUSE, OPI_OUD and HERYR (see src/nsduh.py), plus
 PNRNMYR, and SAMHSA's own OPINMYR / UD5OPIANY (2021-2023 only) for reference.
 """
 import os

@@ -2,23 +2,23 @@
 """
 Step C: survey-weighted logistic regression, NSDUH 2021-2024 only (individual level).
 
-    python -m src.step_c          # fits models, writes R extract, runs R cross-check if Rscript exists
+    python -m src.step_c          # fits the models, writes the R extract, runs the R check if Rscript exists
 
-Question: did prevalence fall WITHIN demographic groups, or did the population mix shift?
+Question: did prevalence fall within demographic groups, or did the population mix change?
   * crude model:    outcome ~ year
   * adjusted model: outcome ~ year + age group (CATAG3) + sex (IRSEX) + race/ethnicity (NEWRACE2)
-  If the 2024-vs-2021 year effect is about the same in both, the change happened within groups;
-  if adjusting shrinks it, part of the change came from a shift in demographic composition.
-  Age, sex and race/ethnicity are not consequences of survey year, so adjusting for them does not
-  control for a mediator. Nothing area-level (CDC/SVI) enters these models.
+  If the 2024 vs 2021 year effect is about the same in both, the change happened within groups. If
+  adjusting shrinks it, part of the change came from a shift in who makes up the population.
+  Age, sex and race/ethnicity aren't caused by survey year, so adjusting for them doesn't control for a
+  mediator. Nothing area-level (CDC/SVI) goes into these models.
 
 Outcomes: OPI_MISUSE, OPI_OUD, HERYR (comparable 2021-2024 definitions, src/nsduh.py).
-Design: weight ANALWT2_C1, strata VESTR_C, PSU VEREP; linearization SEs (src/survey_glm.py);
-t tests on design df (50) - p + 1, as R svyglm does. Reference levels: 2021, 12-17, male, NH White.
+Design: weight ANALWT2_C1, strata VESTR_C, PSU VEREP; linearization SEs (src/survey_glm.py); t tests on
+design df (50) - p + 1, as R svyglm does. Reference levels: 2021, 12-17, male, NH White.
 
-Checks: (1) hand calculation -- in the crude model the 2024 coefficient must equal
-logit(p_2024) - logit(p_2021) from the weighted proportions, with SE equal to the linearized SE of
-that difference; (2) every coefficient and SE is compared with R survey::svyglm.
+Checks: (1) by hand: in the crude model the 2024 coefficient has to equal logit(p_2024) - logit(p_2021)
+from the weighted proportions, with SE equal to the linearized SE of that difference; (2) every
+coefficient and SE is compared with R survey::svyglm.
 """
 import os
 import shutil

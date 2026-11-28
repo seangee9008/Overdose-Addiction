@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Step A: opioid deaths vs. three NSDUH opioid measures, 2021-2024 (national; no pooling of levels).
+Step A: opioid deaths vs three NSDUH opioid measures, 2021-2024 (national; the two levels are not pooled).
 
     python -m src.step_a
 
-Question answered: is the 2021->2024 proportional decline in each NSDUH measure statistically
-distinguishable from the proportional decline in opioid overdose deaths?
+Question: is the 2021 to 2024 proportional drop in each NSDUH measure statistically different from the
+proportional drop in opioid overdose deaths?
 
 Method
   * Each change is a log ratio, L = ln(value_2024 / value_2021); % change = 100*(e^L - 1).

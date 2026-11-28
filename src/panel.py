@@ -1,14 +1,16 @@
 """
-Two-way fixed-effects (unit + time) OLS with cluster-robust inference for few clusters
-(wild cluster bootstrap, Rademacher weights). Used for TEDS-A analysis (a): state x year panels.
+Two-way fixed-effects (state + year) OLS with cluster-robust inference for few clusters, used for the
+TEDS-A state x year panels. Also has the state-cluster bootstrap tools for panel totals.
 
-  y_it = a_i + g_t + b' x_it + e_it,   errors clustered by unit i
+  y_it = a_i + g_t + b' x_it + e_it,   errors clustered by state i
 
 Inference on one coefficient j:
   * CR1 cluster-robust SE (small-sample factor G/(G-1) * (N-1)/(N-K)).
-  * p-value: restricted wild cluster bootstrap (WCR, null b_j = 0 imposed), bootstrap-t.
-  * 95% CI: unrestricted wild cluster bootstrap-t (WCU) percentile-t interval.
-With few clusters (~40 states) these are more reliable than normal-approximation CR1 intervals
+  * p-value: restricted wild cluster bootstrap (WCR, with b_j = 0 imposed), bootstrap-t.
+  * 95% CI: unrestricted wild cluster bootstrap-t (WCU) percentile-t interval, or the WCR
+    test-inversion interval (wild_cluster_ci_inverted).
+  * Bootstrap weights: Rademacher or Webb.
+With only a few dozen states these are more reliable than normal-approximation CR1 intervals
 (Cameron, Gelbach & Miller 2008).
 """
 import numpy as np

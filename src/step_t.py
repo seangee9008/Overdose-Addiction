@@ -11,30 +11,33 @@ so 2023 -> 2024 overlaps part of the decline in overdose deaths (which began in 
 
 Specifications
   main          : 2015-2024; completeness rule applied over 2015-2024; death window 2019-2024.
-  through_2023  : 2015-2023; completeness rule over 2015-2023; death window 2019-2023 (previous results,
-                  kept as sensitivity rows).
-Panels (per specification; decided by the project owner)
-  P35      : states meeting the completeness rule (admissions reported every year of the window and total
-             admissions never changing > 50% year to year). Admissions-only: (a) trends, (b), (c).
-  P_deaths : P35 states with CDC opioid-specific deaths ('Opioids (T40.0-T40.4,T40.6)') in every year of the
-             death window. Admissions-vs-deaths: (a) association and (d).
+  through_2023  : 2015-2023; completeness rule over 2015-2023; death window 2019-2023 (the earlier
+                  results, kept as sensitivity rows).
+Panels (one set per specification)
+  P35      : states that pass the completeness rule (admissions reported every year of the window, and
+             total admissions never changing by more than 50% year to year). Admissions only: (a)
+             trends, (b), (c).
+  P_deaths : P35 states with CDC opioid deaths ('Opioids (T40.0-T40.4,T40.6)') in every year of the
+             death window. Admissions vs deaths: (a) association and (d).
   P15      : P35 states with opioid deaths in every year from 2015 (sensitivity).
-  All-drug deaths are never substituted for opioid deaths.
+  All-drug deaths are never used in place of opioid deaths.
 
 Inference
-  * (a) association (a regression): two-way FE, restricted wild cluster bootstrap by state, Webb weights,
-    B = 9999; p-value from the WCR bootstrap-t test, 95% CI by inverting that test (the unrestricted percentile-t
-    interval covered 92.3% at 15 states in simulation; the inverted interval 94.2%).
+  * (a) association (a regression): two-way FE, restricted wild cluster bootstrap by state, Webb
+    weights, B = 9999. The p-value comes from the WCR bootstrap-t test and the 95% CI from inverting
+    that test (in simulation the unrestricted percentile-t interval covered 92.3% at 15 states, the
+    inverted one 94.2%).
   * Everything that is a function of panel totals ((a) trends, (b), (c), (d)): symmetric studentized
     (bootstrap-t) state-cluster bootstrap with a delete-one-state jackknife SE, B = 9999 (src/panel.py).
   * Coverage of each method is simulated at each panel's actual number of states (target >= 94%).
   * COVID: every trend is also estimated without 2020.
 
-(c) baseline: a reporting artifact in prior-treatment coding (NOPRIOR) inflates first-time admissions in
-2018-2020, driven by California (first-time share 36-41% in 2015-2017, 87-97% in 2018-2020, ~35% from
-2022) and a lasting 2018 step in Indiana. As instructed, 2019 is the baseline for (c); note that 2019 itself
-falls inside California's anomaly. Sensitivity: (c) without every state flagged by a data rule (first-time
-share changing > 25 percentage points in any year), with 2015 and 2019 baselines.
+(c) baseline: a coding problem in prior treatment (NOPRIOR) inflates first-time admissions in
+2018-2020. California drives it (first-time share 36-41% in 2015-2017, 87-97% in 2018-2020, about 35%
+from 2022), plus a lasting 2018 step in Indiana. So 2019 is the baseline for (c), even though 2019 is
+itself inside California's anomaly. Sensitivity: (c) without every state flagged by a data rule
+(first-time share changing by more than 25 percentage points in any year), with 2015 and 2019
+baselines.
 """
 import json
 import os

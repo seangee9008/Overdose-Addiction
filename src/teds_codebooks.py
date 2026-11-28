@@ -1,9 +1,9 @@
 """
-Harmonization check for TEDS-A 2024 (single-year file) against the combined 2006-2023 file.
+Checks that the TEDS-A 2024 single-year file uses the same codes as the combined 2006-2023 file.
 
-  * Codebook level: parse the value-label tables of both codebook PDFs for every variable the pipeline
-    uses and compare code by code (same code + same label / label differs / code in only one codebook).
-  * Data level: compare the set of codes observed in the 2023 rows (combined file) and the 2024 rows.
+  * Codebooks: read the value-label tables in both codebook PDFs for every variable the pipeline uses,
+    and compare code by code (same code and label / label differs / code in only one codebook).
+  * Data: compare the codes that actually appear in the 2023 rows (combined file) and the 2024 rows.
 
 Writes outputs/teds/harmonization_codebook_2024.csv and outputs/teds/harmonization_data_2024.csv.
 """

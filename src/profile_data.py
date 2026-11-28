@@ -2,8 +2,8 @@
 """
 Profile every file in data/raw/ and write data/DATA_PROFILE.md.
 
-Describes what is actually in the downloads (rows, columns, date ranges, distinct
-indicator values, missingness, join-key coverage). Run from the repo root:
+Describes what is actually in the downloads: rows, columns, date ranges, distinct indicator values,
+missingness and join-key coverage. Run from the repo root:
 
     python -m src.profile_data
 """

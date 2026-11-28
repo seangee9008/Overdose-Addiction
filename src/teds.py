@@ -1,9 +1,9 @@
 """
-Loaders for the TEDS-A area-level marts (DuckDB warehouse, `make data`).
+Loaders for the TEDS-A area-level marts (`make data`).
 
-TEDS-A counts treatment ADMISSIONS (episodes), not people, at facilities that receive public funding
-(state-dependent scope). Only state x year aggregates are exposed here; nothing is ever joined to
-NSDUH microdata.
+TEDS-A counts treatment admissions (episodes), not people, at facilities that get public funding
+(which facilities are covered depends on the state). Only state x year totals are loaded here, and
+nothing is ever joined to the NSDUH microdata.
 """
 from src import warehouse
 

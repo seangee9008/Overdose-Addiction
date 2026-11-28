@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
 """
-fetch_data.py -- download every raw dataset for the addiction/overdose project into data/raw/.
+Download every raw dataset into data/raw/ and record a sha256 for each one in data/raw/MANIFEST.json.
 
-Run this on YOUR machine (the cloud sandbox this was drafted in cannot reach these hosts).
-Standard library only. Re-running skips files that already exist; use --force to refetch.
+Standard library only. Files that already exist are skipped; use --force to download them again.
 
-  python fetch_data.py              # everything automatic
+  python fetch_data.py              # all automatic sources
   python fetch_data.py --only cdc_state cdc_county
   python fetch_data.py --list
 
-STATUS OF EACH SOURCE
-  cdc_state    VERIFIED  (national series from this dataset was pulled via the same API)
-  cdc_county   VERIFIED 2026-10-10
-  nsduh_2023   VERIFIED 2026-10-10. Stata bundle (.dta). The SAS bundle on the same page is a
-               SAS CPORT (.stc) file that Python cannot read without SAS, so it is not used.
-  nsduh_2021_2024  Combined (concatenated) 2021-2024 PUF, Stata bundle, + its codebook. The SAS
-               version of this file is CPORT (.stc) and unreadable in Python.
-  nsduh_2024   Single-year 2024 PUF (Stata) + codebook, to check 2024 opioid misuse / OUD definitions.
-  census_pop   Census Population Estimates, Vintage 2025: July 1 resident population 2020-2025 for
-               states (SUMLEV 040) and counties (SUMLEV 050). National = sum of 50 states + DC.
-  teds_a_2006_2023  SAMHSA TEDS-A combined 2006-2023 public-use file (CSV in zip, ~651 MB) + codebook.
-               Kept whole in raw; ingestion reads it from the zip and keeps 2015-2023.
-  teds_a_2024  SAMHSA TEDS-A 2024 single-year public-use file (CSV in zip, ~30 MB) + codebook; codes harmonized
-               to the combined 2006-2023 file (src/teds_codebooks.py documents the comparison).
-  census_state_asr_*  Census state population by single year of age, sex, race, Hispanic origin:
-               intercensal 2010-2020 (used for 2015-2019) and Vintage 2025 (used for 2020-2023).
-  svi_2022     VERIFIED 2026-10-10. Official ATSDR CSV from svi.cdc.gov (no geometry; join on FIPS).
-  svi_2022_arcgis_geo  OPT-IN ONLY (--only svi_2022_arcgis_geo). Polygons from an ArcGIS Online
-               layer whose metadata credits CDC/ATSDR GRASP, but it is hosted in a shared public
-               org, so treat it as a mirror. Worked 2026-10-10 (3,144 features).
-Nothing here is parsed or cleaned; this script only fetches and records checksums.
+Sources
+  cdc_state        CDC VSRR national + state overdose deaths.
+  cdc_county       CDC VSRR county overdose deaths (checked 2026-10-10).
+  nsduh_2023       NSDUH 2023 PUF, Stata bundle (checked 2026-10-10). The SAS bundle on the same page
+                   is a SAS CPORT (.stc) file that Python can't read, so the Stata one is used.
+  nsduh_2021_2024  Combined 2021-2024 NSDUH PUF (Stata) + codebook. Same SAS problem.
+  nsduh_2024       Single-year 2024 PUF (Stata) + codebook, for the 2024 misuse / OUD definitions.
+  census_pop       Census Vintage 2025 July 1 population, 2020-2025, for states (SUMLEV 040) and
+                   counties (SUMLEV 050). National = 50 states + DC.
+  teds_a_2006_2023 TEDS-A combined 2006-2023 PUF (CSV in a zip, about 651 MB) + codebook. It stays
+                   zipped; ingest reads it straight from the zip and keeps 2015-2023.
+  teds_a_2024      TEDS-A 2024 PUF (CSV in a zip, about 30 MB) + codebook. Its codes match the combined
+                   file (src/teds_codebooks.py checks this).
+  census_state_asr_*  Census state population by single year of age, sex, race and Hispanic origin:
+                   intercensal 2010-2020 (used for 2015-2019) and Vintage 2025 (used from 2020).
+  svi_2022         Official CDC/ATSDR SVI 2022 county CSV from svi.cdc.gov (checked 2026-10-10). No
+                   geometry; join on FIPS.
+  svi_2022_arcgis_geo  Opt-in only (--only svi_2022_arcgis_geo). County polygons from an ArcGIS Online
+                   layer credited to CDC/ATSDR GRASP but hosted in a shared public org, so treat it as
+                   a mirror. Worked on 2026-10-10 (3,144 features).
+
+This script only downloads files and records checksums; nothing is parsed or cleaned here.
 """
 import argparse
 import hashlib

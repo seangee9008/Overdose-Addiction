@@ -1,9 +1,9 @@
 """
-Piecewise-linear structural-break detection by exhaustive grid search.
+Piecewise-linear break detection by grid search over every possible break.
 
-Each segment gets its own intercept and slope (continuity at the break points is NOT
-enforced). The break locations are the indices that minimise total within-segment SSE.
-A break at index tau means the new segment starts at observation tau.
+Each segment gets its own intercept and slope (the segments don't have to join up at the breaks).
+The breaks go where the total within-segment SSE is smallest. A break at index tau means the new
+segment starts at observation tau.
 """
 import numpy as np
 

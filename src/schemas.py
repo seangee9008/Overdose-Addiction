@@ -1,9 +1,9 @@
 """
-pandera schemas for each raw source, checked at the ingestion boundary (src/ingest.py).
+pandera schemas for each raw source, checked in src/ingest.py.
 
-A schema states what a table must look like: required columns, types, allowed values and ranges.
-validate() collects every failure (lazy=True) and raises IngestionError naming the raw file,
-the column, the failed check and example offending values.
+A schema says what a table has to look like: required columns, types, allowed values and ranges.
+validate() collects every failure (lazy=True) and raises IngestionError with the raw file, the column,
+the check that failed and some example bad values.
 """
 import pandas as pd
 import pandera.pandas as pa

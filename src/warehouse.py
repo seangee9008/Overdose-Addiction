@@ -1,9 +1,9 @@
 """
 Read-only access to the DuckDB warehouse built by dbt (`make data`).
 
-DuckDB is a database that runs inside this Python process: the whole database is the single file
-data/warehouse/overdose.duckdb, queried with SQL. The analysis scripts read the dbt marts through
-query(); they never read data/raw/ directly.
+DuckDB runs inside the Python process: the whole database is one file, data/warehouse/overdose.duckdb,
+and it is queried with SQL. The analysis scripts read the dbt marts through query() and never read
+data/raw/ directly.
 """
 import os
 

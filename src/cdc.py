@@ -1,12 +1,11 @@
 """
-Loaders for the CDC/NCHS VSRR "Provisional Drug Overdose Death Counts" file
-(data.cdc.gov dataset xkb8-kh2a), as downloaded by fetch_data.py.
+Loaders for the CDC/NCHS VSRR "Provisional Drug Overdose Death Counts" file (data.cdc.gov xkb8-kh2a).
 
-Data are read from the dbt mart `state_deaths_long` in the DuckDB warehouse (built by `make data`
-from that raw file); the raw CSV itself is only read by src/ingest.py.
+The data come from the dbt mart state_deaths_long (built by `make data`); only src/ingest.py reads the
+raw CSV.
 
-Every value in this file is a 12-MONTH-ENDING total: the row for (Year, Month) is the
-number of deaths in the 12 months ending in that month, not deaths in that month.
+Every value is a 12-month-ending total: the row for (Year, Month) counts deaths in the 12 months ending
+in that month, not deaths in that month.
 """
 import pandas as pd
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Generate SMALL SYNTHETIC fixtures in tests/fixtures/raw/ that mimic the layout of each real raw
-file (same file names, columns, formats and quirks), for CI. ALL NUMBERS ARE MADE UP -- never real
-data. Each fixture deliberately contains the edge cases the data layer must handle:
+Make small synthetic fixtures in tests/fixtures/raw/ for CI. They copy the layout of each real raw file
+(same file names, columns, formats and quirks), but all the numbers are made up. Each fixture includes
+the edge cases the data layer has to handle:
 
   CDC state:  US/FL/LA; a value written with a thousands comma; FL drug-specific months left blank
-              (suppressed); LA with NO drug-specific rows at all; 'Number of Deaths' without
+              (suppressed); LA with no drug-specific rows at all; 'Number of Deaths' without
               Predicted Value.
   CDC county: FIPS without leading zeros; suppressed (blank + NCHS footnote) cells; true zeros;
               the Virginia duplicate pair (Alleghany / Clifton Forge, both 51005, identical values);
@@ -14,15 +14,16 @@ data. Each fixture deliberately contains the edge cases the data layer must hand
   Census:     Latin-1 encoded (a 'Doña Ana' row), state (SUMLEV 40) and county (SUMLEV 50) rows.
   WONDER:     CDC WONDER-style export (quoted labels, '(provisional)' / '(provisional and partial)'
               month labels, a 'Total' row and a footer with 'Query Parameters').
-  TEDS-A:     CSVs inside zips like the SAMHSA bundles (2006-2023 combined + 2024 single-year); 2014 rows (outside the window); -9 codes; an
-              extra column; Florida complete, Louisiana (no opioid deaths), Oregon missing in its
-              codebook-excluded years (2015-2022), Alabama with a > 50% year-to-year jump.
+  TEDS-A:     CSVs inside zips like the SAMHSA bundles (2006-2023 combined + 2024 single-year); 2014
+              rows (outside the window); -9 codes; an extra column; Florida complete, Louisiana (no
+              opioid deaths), Oregon missing in its codebook-excluded years (2015-2022), Alabama with
+              a > 50% year-to-year jump.
   Census age: alldata5 layout (SEX/ORIGIN/RACE/AGE rows; only SEX 0 & ORIGIN 0 are used), two vintages.
   NSDUH:      mixed-case column names as in the real .dta; YEAR stored as text; -9 "not collected"
               for 2024 OPINMYR / UD5OPIANY / UDYR5PNRANY and 2021 IMFYR; value labels; a separate
               2024 single-year file carrying UDYR5PNRANY2.
 
-    python tests/fixtures/make_fixtures.py     # rewrites tests/fixtures/raw/ deterministically
+    python tests/fixtures/make_fixtures.py     # rewrites tests/fixtures/raw/ the same way every time
 """
 import io
 import os

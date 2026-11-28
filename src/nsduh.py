@@ -1,17 +1,18 @@
 """
-Loader for NSDUH 2021-2024 respondent data, read from the dbt mart `nsduh_respondent` in the DuckDB
-warehouse (`make data`). The mart is built from the combined NSDUH 2021-2024 PUF (Stata) and, for
-2024 pain-reliever use disorder only, the single-year 2024 PUF; src/ingest.py reads those files
-(case-insensitive names; the .dta stores e.g. `year`, `verep`, `opinmyr` in lower case).
+Loader for NSDUH 2021-2024 respondent data, from the dbt mart nsduh_respondent (`make data`).
+
+The mart is built from the combined 2021-2024 PUF (Stata), plus the single-year 2024 PUF for 2024
+pain-reliever use disorder only. src/ingest.py reads both files and matches column names without
+case, because the .dta stores some of them in lower case (year, verep, opinmyr).
 
 Variable names follow the combined-file codebook (nsduh_2021_2024_concat_codebook.pdf).
 
-Design (codebook addendum, "Weights and Design Variables for the Combined Data File"):
+Design variables (codebook section "Weights and Design Variables for the Combined Data File"):
   - ANALWT2_C1: weight for single-year estimates and for comparing single years with each other
-    (identical to ANALWT2_C on the single-year PUFs).
-  - VESTR_C / VEREP: variance strata / PSUs, valid for all analyses; years share one sample design,
-    so a 2021-vs-2024 comparison keeps 50 degrees of freedom.
-  - Codebook value -9 = "Data not collected for this year"; returned as NaN (done in dbt staging).
+    (the same as ANALWT2_C in the single-year PUFs).
+  - VESTR_C / VEREP: variance strata and PSUs. All years share one sample design, so a 2021 vs 2024
+    comparison keeps 50 degrees of freedom.
+  - -9 means "data not collected for this year" and becomes NaN (done in dbt staging).
 """
 from src import warehouse
 

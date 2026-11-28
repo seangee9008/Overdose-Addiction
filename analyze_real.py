@@ -1,32 +1,27 @@
 #!/usr/bin/env python3
 """
-analyze_real.py -- break-point detection and NSDUH-vs-deaths comparison on a real CDC series.
+Break-point fits and a quick NSDUH vs deaths comparison for one CDC series.
 
-Input: dbt mart state_deaths_long (DuckDB warehouse), built from data/raw/cdc_vsrr_overdose_national_state.csv
-  CDC/NCHS "Provisional Drug Overdose Death Counts" (data.cdc.gov dataset xkb8-kh2a),
-  downloaded by fetch_data.py. Each value is a 12-MONTH-ENDING total (deaths in the
-  12 months ending in that calendar month) -- NOT the count of deaths in that single month.
+Reads the state_deaths_long mart (built from the CDC VSRR file, data.cdc.gov xkb8-kh2a). Each value is
+a 12-month-ending total, meaning deaths in the 12 months up to that month, not deaths in that month alone.
 
-The series is a parameter (state x indicator x value column). Examples:
+Pick the series with arguments:
 
   python analyze_real.py                                   # US, all-drug deaths (tag: all_drug)
   python analyze_real.py --indicator "Opioids (T40.0-T40.4,T40.6)" --tag opioids
   python analyze_real.py --indicator "Opioids (T40.0-T40.4,T40.6)" --value-col "Predicted Value" --tag opioids_pred
 
-What this script does, and is honest about not doing:
-  1. Plots the real rolling series.
-  2. Fits a two-break piecewise-linear trend to the rolling series itself (valid: the
-     rolling series is real data, and "when did its trend change slope" is a well-posed
-     question even though the series is smoothed).
-  3. Computes the first difference of the rolling series (S_t - S_{t-1}) as a NET-FLOW
-     PROXY (S_t - S_{t-1} = D_t - D_{t-12}, i.e. this month's deaths minus the same month
-     a year earlier), which is not the same as true monthly deaths.
-  4. Builds the NSDUH-opioid-misuse-% vs. CDC-deaths comparison, flagging definitional
-     differences (self-reported survey misuse vs. death certificates) rather than papering
-     over them.
+Steps:
+  1. Plot the rolling series.
+  2. Fit piecewise-linear trends with breaks to the rolling series. The series is smoothed, but asking
+     when its slope changed still makes sense.
+  3. Take the first difference S_t - S_{t-1} as a net-flow proxy. It equals D_t - D_{t-12} (this month's
+     deaths minus the same month a year earlier), so it is not the number of deaths in a month.
+  4. Compare the published NSDUH opioid misuse % with deaths. The two measure different things
+     (self-reported misuse vs death certificates), and the chart labels that.
 
-Outputs: data/processed/<state>_<tag>_series.csv and outputs/<tag>_*.png, outputs/<tag>_summary.json.
-This is a worked demonstration of the pipeline, not a finished result for submission.
+Writes data/processed/<state>_<tag>_series.csv, outputs/<tag>_*.png and outputs/<tag>_summary.json.
+This was the first exploratory pass; the main analyses are in src/step_*.py.
 """
 import argparse
 import json
