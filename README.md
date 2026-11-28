@@ -10,6 +10,10 @@ analysis, and writes the results with the source of every number.
   [`results/FINDINGS.md`](results/FINDINGS.md) (one row per finding with its verdict, evidence and main caveat).
 - **Data inventory:** [`DATA.md`](DATA.md).
 
+**AI assistance:** I used an AI coding assistant to help write and debug the code in this repository. I set the
+research question, ground rules and decision rules, chose the data, reviewed and ran the code, and wrote the
+interpretation.
+
 ## Ground rules
 
 - **Real data only.** Nothing is estimated, imputed or filled in; suppressed and missing values stay missing
