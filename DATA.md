@@ -1,6 +1,6 @@
 # Data inventory
 
-Everything the project uses, what it's for, and whether it's in hand yet.
+Everything the project uses and what it is for.
 
 | # | Dataset | Level | Gives you | Status | Link |
 |---|---|---|---|---|---|
@@ -8,16 +8,19 @@ Everything the project uses, what it's for, and whether it's in hand yet.
 | 2 | CDC VSRR provisional overdose deaths, county | county × year/period | The "location" layer, FIPS-coded. **All-drug only**; FIPS lacks leading zeros | **Downloaded** | https://data.cdc.gov/api/views/gb4e-yj24/rows.csv?accessType=DOWNLOAD |
 | 3 | NSDUH 2023 public-use microdata | individual | Use, misuse, depression, treatment, demographics. **No geography** | **Downloaded** (Stata; the SAS bundle is CPORT .stc, unreadable without SAS) | https://www.samhsa.gov/data/system/files/media-puf-file/nsduh-2023-ds0001-bndl-data-stata_v2.zip |
 | 3b | NSDUH 2023 codebook | n/a | Variable definitions | **Downloaded** | https://www.samhsa.gov/data/system/files/media-puf-file/nsduh-2023-ds0001-info-codebook_v2.pdf |
-| 3c | NSDUH other years (incl. 2024) | individual | More years for trend | Pick files here | https://www.samhsa.gov/data/data-we-collect/nsduh-national-survey-drug-use-and-health/datafiles |
-| 4 | CDC/ATSDR Social Vulnerability Index 2022, county | county | Poverty, unemployment, education, housing, etc. (the SES/deprivation covariates) | **Downloaded**: official CSV https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/SVI_2022_US_county.csv. Polygons optional via ArcGIS mirror (`--only svi_2022_arcgis_geo`) | Docs: https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/SVI2022Documentation.pdf |
-| 5 | NSDUH published opioid-misuse % (2021–24: 3.2, 3.0, [3.0–3.1 range], 2.7) | national | Quick use-vs-death comparison | Hard-coded in `analyze_real.py`, from SAMHSA annual reports. 2023 now left missing (published as a range); values not re-verified | https://www.samhsa.gov/data/ |
-| 6 | FBI Crime Data Explorer | agency/county | Crime covariate (optional) | Needs a free API key; not fetched | https://cde.ucr.cjis.gov |
+| 3c | NSDUH combined 2021–2024 + 2024 public-use microdata | individual | The four survey years analysed (opioid misuse, OUD, heroin, demographics, design variables) | **Downloaded** (Stata + codebooks) | https://www.samhsa.gov/data/system/files/media-puf-file/NSDUH-2021_2024-DS0001-bndl-data-stata_v1.zip |
+| 4 | CDC/ATSDR Social Vulnerability Index 2022, county | county | Poverty, unemployment, education, housing, etc. | **Downloaded**: official CSV https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/SVI_2022_US_county.csv. Polygons optional via ArcGIS mirror (`--only svi_2022_arcgis_geo`) | Docs: https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/SVI2022Documentation.pdf |
+| 5 | NSDUH published opioid-misuse % (2021–24) | national | Quick use-vs-death comparison in `analyze_real.py` only | Hard-coded from SAMHSA annual reports; 2023 left missing (published as a range). The main analyses use the microdata (3c) instead | https://www.samhsa.gov/data/ |
+| 6 | SAMHSA TEDS-A treatment admissions, 2006–2023 + 2024 | admission (state geography) | Opioid treatment admissions by state, year, substance, age and prior treatment (2015–2024 used) | **Downloaded** (CSV zips, read without unzipping; codebooks) | https://www.samhsa.gov/data/system/files/media-puf-file/TEDS-A-2006_2023-DS0001-bndl-data-csv_v1.zip |
+| 7 | Census population estimates (county totals Vintage 2025; state by age 2010–2020 intercensal and Vintage 2025) | county / state × year (× age) | Denominators for death and admission rates | **Downloaded** | https://www2.census.gov/programs-surveys/popest/datasets/ |
+| 8 | CDC WONDER Provisional Mortality, monthly | national × month | True monthly death counts (not 12-month-ending) | **Manual export** (see README) into `data/raw/wonder/` | https://wonder.cdc.gov/mcd-icd10-provisional.html |
 
-## Gaps worth closing first (from the demo caveats)
+## Data notes
 
-- **Opioid-specific deaths.** Done at the national level: `analyze_real.py --indicator "Opioids (T40.0-T40.4,T40.6)" --tag opioids`. The county file has no drug split.
-- **True monthly counts.** Dataset 1 is 12-month-ending. If you want single-month deaths, check CDC's other provisional files or CDC WONDER (manual query export, final data lags ~1 year).
-- **Join key.** Datasets 2 and 4 both key on county FIPS; zero-pad dataset 2's FIPS to 5 characters, dedupe the two duplicated Virginia FIPS, and crosswalk Connecticut (legacy counties vs 2022 planning regions). See `data/DATA_PROFILE.md`. NSDUH cannot be joined to geography. Keep it as a separate individual-level model (don't merge the two levels into one regression).
+- **Opioid-specific deaths** are national/state only (`analyze_real.py --indicator "Opioids (T40.0-T40.4,T40.6)" --tag opioids`); the county file has no drug split.
+- **True monthly counts** come from the CDC WONDER export; the VSRR files are 12-month-ending totals.
+- **Join key.** The CDC county file and SVI both key on county FIPS: dataset 2's FIPS is zero-padded to 5 characters, the two duplicated Virginia FIPS are deduplicated, and Connecticut legacy counties (no SVI 2022 match) are excluded. See `data/DATA_PROFILE.md`.
+- **Levels stay separate.** NSDUH cannot be joined to geography and is modelled only at the individual level; CDC, SVI, TEDS-A and Census data are area level.
 
 ## Pulling it
 
@@ -26,35 +29,11 @@ python fetch_data.py            # all automatic sources into data/raw/ + MANIFES
 python fetch_data.py --only cdc_state cdc_county
 ```
 
-Then `unzip -o data/raw/nsduh_2023_puf_stata.zip -d data/raw/nsduh_2023` and `python -m src.profile_data`.
+Then unzip the NSDUH bundles as in the README and run `make data`.
 
 ## Data layer (raw -> Parquet -> dbt -> analysis)
 
-```mermaid
-flowchart LR
-    subgraph raw["data/raw/ (downloads, git-ignored, never modified)"]
-        R1["CDC national/state CSV"]
-        R2["CDC county CSV"]
-        R3["SVI 2022 county CSV"]
-        R4["NSDUH 2021-2024 .dta"]
-        R5["NSDUH 2024 .dta"]
-    end
-    subgraph interim["data/interim/ (Parquet)"]
-        I["cdc_state, cdc_county, svi_county,<br/>nsduh_2021_2024, nsduh_2024,<br/>nsduh_value_labels + MANIFEST"]
-    end
-    subgraph wh["data/warehouse/overdose.duckdb (dbt)"]
-        S["staging views<br/>stg_cdc_state, stg_cdc_county(_all),<br/>stg_svi, stg_nsduh(_2024), stg_nsduh_value_labels"]
-        M["marts<br/>state_deaths_long, national_deaths_monthly,<br/>county_deaths_svi, county_fips_audit,<br/>nsduh_respondent, nsduh_value_labels"]
-    end
-    subgraph out["analysis"]
-        A["analyze_real.py, src/nsduh_estimates.py,<br/>src/step_a..d.py"]
-        O["outputs/ + data/processed/"]
-        RES["results/RESULTS.md"]
-    end
-    raw -- "src/ingest.py<br/>(pandera checks)" --> interim
-    interim -- "dbt build<br/>(73 data tests)" --> S --> M
-    M -- "src/warehouse.py (SQL)" --> A --> O -- "src/build_results.py" --> RES
-```
+See the pipeline diagram in the README.
 
 | Layer | Where | Built by | Checks |
 |---|---|---|---|
@@ -75,5 +54,12 @@ Marts (what the analysis reads):
 | `nsduh_value_labels` | variable x code | Stata value labels |
 | `population_annual` | nation / state / county x year (2020-2025) | Census July 1 resident population; nation = 50 states + DC |
 | `wonder_deaths_monthly` | series x month | CDC WONDER true monthly counts (manual exports); final / provisional / partial flags; each series' query parameters |
+| `wonder_deaths_annual` | series x year | CDC WONDER annual deaths, population and rates (manual exports; may be empty) |
+| `deaths_state_year` | state x year | CDC VSRR calendar-year opioid and all-drug deaths (December 12-month-ending); NY = NY + NYC |
+| `population_state_age` | state x year x age group | Census state population by TEDS-A age group |
+| `state_regions` | state | state FIPS to Census region |
+| `teds_state_year` | state x year (2015-2024) | TEDS-A admissions aggregated to state level (area level) |
+| `teds_state_year_age` | state x year x age group | TEDS-A primary-opioid admissions split by prior treatment (first-time / prior / missing) |
+| `teds_reporting_panel` | state x year (2015-2024) | completeness rule (reports every year, no year-to-year change > 50%) over 2015-2024 and 2015-2023 |
+| `teds_deaths_state_year` | state x year | TEDS-A admissions, CDC opioid deaths and Census population together (all area level) |
 
-See README.md "Extension points" for where NFLIS-Drug or TEDS-A would plug in.
