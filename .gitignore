@@ -234,3 +234,6 @@ dbt/logs/
 dbt/dbt_packages/
 build/
 dbt/.user.yml
+
+# macOS
+.DS_Store
