@@ -86,7 +86,7 @@ optional (Step C cross-check).
 git clone https://github.com/seangee9008/Overdose-Addiction.git
 cd Overdose-Addiction
 uv venv --python 3.12
-uv pip install -r requirements.lock            # exact versions (requirements.txt = unpinned list)
+uv pip install -r requirements.lock           
 
 # 1. download raw data into data/raw/ (+ MANIFEST.json with sha256), then unzip the NSDUH bundles
 .venv/bin/python fetch_data.py
@@ -96,10 +96,10 @@ unzip -o data/raw/nsduh_2023_puf_stata.zip -d data/raw/nsduh_2023   # only for p
 # (TEDS-A zips are read directly; no need to unzip them)
 
 # 2. CDC WONDER monthly counts are a MANUAL export (no download URL): see "CDC WONDER export" below,
-#    and save each export as data/raw/wonder/<series_name>.csv (or .txt)
+#and save each export as data/raw/wonder/<series_name>.csv (or .txt)
 
 # 3. everything else
-make all        # = make data -> make results -> make robustness -> make teds -> make test
+make all # = make data -> make results -> make robustness -> make teds -> make test
 ```
 
 | Target | What it does | Writes |
